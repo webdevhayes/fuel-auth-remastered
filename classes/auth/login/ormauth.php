@@ -224,6 +224,12 @@ class Auth_Login_Ormauth extends \Auth_Login_Driver
 		// delete the session data identifying this user
 		\Session::delete('username');
 		\Session::delete('login_hash');
+		// Ending authentication is a CSRF boundary in the opt-in session mode.
+		// Keep the historical session-id behavior for legacy applications.
+		if (\Config::get('security.csrf_mode', 'legacy') === 'session')
+		{
+			\Session::instance()->rotate();
+		}
 
 		return true;
 	}

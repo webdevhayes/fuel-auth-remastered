@@ -235,6 +235,12 @@ class Auth_Login_Simpleauth extends \Auth_Login_Driver
 		$this->user = \Config::get('simpleauth.guest_login', true) ? static::$guest_login : false;
 		\Session::delete('username');
 		\Session::delete('login_hash');
+		// Ending authentication is a CSRF boundary in the opt-in session mode.
+		// Keep the historical session-id behavior for legacy applications.
+		if (\Config::get('security.csrf_mode', 'legacy') === 'session')
+		{
+			\Session::instance()->rotate();
+		}
 		return true;
 	}
 
