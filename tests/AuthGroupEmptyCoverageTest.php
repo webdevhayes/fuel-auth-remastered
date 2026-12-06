@@ -4,6 +4,7 @@ use Auth\Auth_Group_Driver;
 final class AuthGroupEmptyCoverageTest extends TestCase {
  public function testNoAuthenticatedGroups(): void {
   $driver=new class(['id'=>'fixture']) extends Auth_Group_Driver {
+   public function __construct(array $config){parent::__construct($config);}
    public function member($group,$user=null){return false;}
    public function get_name($group){return 'fixture';}
   };
