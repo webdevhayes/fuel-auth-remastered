@@ -320,20 +320,20 @@ class Auth
 	 */
 	public static function register_driver_type($type, $check_method)
 	{
-		$driver_exists = ! is_string($type)
-						|| in_array($type, static::$_drivers)
-						|| method_exists(get_called_class(), $check_method)
-						|| in_array($type, array('login', 'group', 'acl'));
-		$method_exists = ! is_string($type)
-						|| array_search($check_method, array_keys(static::$_drivers))
-						|| method_exists(get_called_class(), $type);
-
-		if ($driver_exists && static::$_drivers[$check_method] == $type)
+		if (is_string($type) && is_string($check_method) && isset(static::$_drivers[$check_method]) && static::$_drivers[$check_method] === $type)
 		{
 			return true;
 		}
 
-		if ($driver_exists || $method_exists)
+		if ( ! is_string($type) || ! is_string($check_method)
+			|| $type === '' || $check_method === '' || $type === $check_method
+			|| in_array($type, array('login', 'group', 'acl'), true)
+			|| in_array($type, static::$_drivers, true)
+			|| in_array($check_method, static::$_drivers, true)
+			|| array_key_exists($type, static::$_drivers)
+			|| array_key_exists($check_method, static::$_drivers)
+			|| method_exists(get_called_class(), $type)
+			|| method_exists(get_called_class(), $check_method))
 		{
 			\Errorhandler::notice('Cannot add driver type, its name conflicts with another driver or method.');
 			return false;
@@ -358,7 +358,7 @@ class Auth
 			return false;
 		}
 
-		static::$_drivers == array_diff(static::$_drivers, array($type));
+		static::$_drivers = array_diff(static::$_drivers, array($type));
 		return true;
 	}
 
@@ -377,12 +377,12 @@ class Auth
 			array_unshift($args, $method);
 			return static::_driver_instance(...$args);
 		}
-		if ($type = array_search($method, array_keys(static::$_drivers)))
+		if (array_key_exists($method, static::$_drivers))
 		{
-			array_unshift($args, array_keys(static::$_drivers)[$type]);
+			array_unshift($args, $method);
 			return static::_driver_check(...$args);
 		}
-		if (static::$_verify_multiple !== true and method_exists(static::$_instance, $method))
+		if (static::$_verify_multiple !== true and static::$_instance !== null and method_exists(static::$_instance, $method))
 		{
 			return call_fuel_func_array(array(static::$_instance, $method), $args);
 		}
