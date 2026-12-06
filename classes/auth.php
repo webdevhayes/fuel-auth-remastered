@@ -195,11 +195,11 @@ class Auth
 	 */
 	public static function check($specific = null)
 	{
-		$drivers = $specific === null ? static::$_instances : (array) $specific;
+		$drivers = $specific === null ? static::$_instances : (is_array($specific) ? $specific : array($specific));
 		$resolved = array();
 		foreach ($drivers as $driver)
 		{
-			$driver = $driver instanceof Auth_Login_Driver ? $driver : static::instance($driver);
+			$driver = $driver instanceof Auth_Login_Driver ? $driver : ((is_string($driver) || is_int($driver)) ? static::instance($driver) : false);
 			if ($driver instanceof Auth_Login_Driver)
 			{
 				$resolved[$driver->get_id()] = $driver;
