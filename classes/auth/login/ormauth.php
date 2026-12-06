@@ -522,6 +522,7 @@ class Auth_Login_Ormauth extends \Auth_Login_Driver
 
 			$new_password = \Str::random('alnum', 8);
 			$user->password = $this->hash_password($new_password . $salt);
+			$user->salt = $salt;
 
 			// store the updated password hash
 			$user->save();
@@ -738,44 +739,33 @@ class Auth_Login_Ormauth extends \Auth_Login_Driver
 	 */
 	protected function perform_check()
 	{
-		if ( ! $this->user)
+		// Validate against the current session even when this driver already has a user.
+		$username = \Session::get('username');
+		$login_hash = \Session::get('login_hash');
+
+		if ( ! empty($username) and ! empty($login_hash))
 		{
-			// get the username and login hash from the session
-			$username    = \Session::get('username');
-			$login_hash  = \Session::get('login_hash');
-
-			// only worth checking if there's both a username and login-hash
-			if ( ! empty($username) and ! empty($login_hash))
+			if ( ! $this->user or $this->user->username != $username)
 			{
-				// if we don't have a user, or we're logging in from guest mode
-				if (is_null($this->user) or ($this->user->username != $username and $this->user->id == 0))
-				{
-					// find the user
-					$this->user = \Model\Auth_User::query()
-						->select(\Config::get('ormauth.table_columns', array()))
-						->related('group')
-						->related('metadata')
-						->where('username', '=', $username)
-						->get_one();
-				}
-
-				// return true when login was verified, and either the hash matches or multiple logins are allowed
-				if ($this->user and (\Config::get('ormauth.multiple_logins', false) or $this->user['login_hash'] === $login_hash))
-				{
-					return true;
-				}
+				$this->user = \Model\Auth_User::query()
+					->select(\Config::get('ormauth.table_columns', array()))
+					->related('group')
+					->related('metadata')
+					->where('username', '=', $username)
+					->get_one();
 			}
 
-			// not logged in, do we have remember-me active and a stored user_id?
-			elseif (static::$remember_me and $user_id = static::$remember_me->get('user_id', null))
+			if ($this->user and (\Config::get('ormauth.multiple_logins', false) or $this->user['login_hash'] === $login_hash))
 			{
-				return $this->force_login($user_id);
+				return true;
 			}
-
-			// force a logout
-			$this->logout();
+		}
+		elseif (static::$remember_me and $user_id = static::$remember_me->get('user_id', null))
+		{
+			return $this->force_login($user_id);
 		}
 
+		$this->logout();
 		return false;
 	}
 }

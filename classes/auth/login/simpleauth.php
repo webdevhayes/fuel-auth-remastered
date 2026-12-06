@@ -342,13 +342,13 @@ class Auth_Login_Simpleauth extends \Auth_Login_Driver
 
 		$current_values = $user->execute(\Config::get('simpleauth.db_connection'))->current();
 
-		// updating the current user?
-		$current_user = $current_values['id'] == $this->user['id'];
-
 		if (empty($current_values))
 		{
 			throw new \SimpleUserUpdateException('User not found', 4);
 		}
+
+		// updating the current user?
+		$current_user = ! empty($this->user) && $current_values['id'] == $this->user['id'];
 
 		$update = array();
 
@@ -431,7 +431,7 @@ class Auth_Login_Simpleauth extends \Auth_Login_Driver
 			->execute(\Config::get('simpleauth.db_connection'));
 
 		// Refresh user
-		if ($this->user['id'] == $current_values['id'])
+		if ($current_user)
 		{
 			$this->user = \DB::select_array(\Config::get('simpleauth.table_columns', array('*')))
 				->where('id', '=', $current_values['id'])
