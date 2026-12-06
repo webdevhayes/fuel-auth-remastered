@@ -138,18 +138,26 @@ class Auth
 	 */
 	public static function unload($driver_id = null)
 	{
-		if ($driver_id === null && ! empty(static::$_instance))
+		if ($driver_id === null)
 		{
-			unset(static::$_instances[static::$_instance->get_id()]);
-			static::$_instance = null;
-			return true;
+			if (static::$_instance === null)
+			{
+				return false;
+			}
+			$driver_id = static::$_instance->get_id();
 		}
-		elseif (array_key_exists($driver_id, static::$_instances))
+
+		if ( ! array_key_exists($driver_id, static::$_instances))
 		{
 			return false;
 		}
 
-		unset(static::$_instances[$driver_id]);
+		if (static::$_instance === static::$_instances[$driver_id])
+		{
+			static::$_instance = null;
+		}
+
+		unset(static::$_instances[$driver_id], static::$_verified[$driver_id]);
 		return true;
 	}
 
