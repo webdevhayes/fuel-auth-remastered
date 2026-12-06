@@ -196,42 +196,33 @@ class Auth
 	public static function check($specific = null)
 	{
 		$drivers = $specific === null ? static::$_instances : (array) $specific;
-		$verified = static::$_verified;
-
-		if ($specific !== null)
+		$resolved = array();
+		foreach ($drivers as $driver)
 		{
-			$verified = array();
-			foreach ($drivers as $i)
+			$driver = $driver instanceof Auth_Login_Driver ? $driver : static::instance($driver);
+			if ($driver instanceof Auth_Login_Driver)
 			{
-				$i = $i instanceof Auth_Login_Driver ? $i : static::instance($i);
-				$key = $i->get_id();
-				if (isset(static::$_verified[$key])) $verified[$key] = static::$_verified[$key];
+				$resolved[$driver->get_id()] = $driver;
 			}
 		}
-
-		foreach ($drivers as $i)
+		$verified = $specific === null ? static::$_verified : array_intersect_key(static::$_verified, $resolved);
+		foreach ($resolved as $id => $driver)
 		{
 			if ( ! static::$_verify_multiple && ! empty($verified))
 			{
 				return true;
 			}
-
-			$i = $i instanceof Auth_Login_Driver ? $i : static::instance($i);
-			if ( ! array_key_exists($i->get_id(), $verified))
+			if ( ! isset($verified[$id]))
 			{
-				$i->check();
+				$driver->check();
+				$verified = $specific === null ? static::$_verified : array_intersect_key(static::$_verified, $resolved);
 			}
-
-			if ($specific)
+			if ($specific !== null && isset($verified[$id]))
 			{
-				if (array_key_exists($i->get_id(), $verified))
-				{
-					return true;
-				}
+				return true;
 			}
 		}
-
-		return $specific === null && ! empty($verified);
+		return ! empty($verified);
 	}
 
 	/**
