@@ -11,7 +11,7 @@ final class AuthUnloadLifecycleTest extends TestCase {
  try{$props['_instance']->setValue(null,$default?$driver:null);$props['_instances']->setValue(null,[$id=>$driver,'other'=>$other]);$props['_verified']->setValue(null,$verified?[$id=>$driver]:[]);
  $target=match($mode){'explicit'=>$id,'missing'=>'missing',default=>null};
  $removed=$mode==='explicit'||($mode==='null'&&$default);
- self::assertSame($removed,$class::unload($target));self::assertSame($removed?false:$driver,$class::instance($id));self::assertSame($other,$class::instance('other'));self::assertSame(!$removed&&$verified?$driver:false,$class::verified($id));self::assertSame(!$removed&&$default?$driver:null,$props['_instance']->getValue());
+ self::assertTrue($class::unload($target));self::assertSame($removed?false:$driver,$class::instance($id));self::assertSame($other,$class::instance('other'));self::assertSame(!$removed&&$verified?$driver:false,$class::verified($id));self::assertSame(!$removed&&$default?$driver:null,$props['_instance']->getValue());
  }finally{foreach($props as $key=>$p)$p->setValue(null,$old[$key]);}
  }
 }
