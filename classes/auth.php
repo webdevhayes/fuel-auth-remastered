@@ -142,14 +142,14 @@ class Auth
 		{
 			if (static::$_instance === null)
 			{
-				return false;
+				return true;
 			}
 			$driver_id = static::$_instance->get_id();
 		}
 
 		if ( ! array_key_exists($driver_id, static::$_instances))
 		{
-			return false;
+			return true;
 		}
 
 		if (static::$_instance === static::$_instances[$driver_id])
