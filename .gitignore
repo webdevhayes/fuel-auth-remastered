@@ -8,3 +8,5 @@ desktop.ini
 .settings
 nbproject/
 .idea
+/coverage/
+/.phpunit.result.cache
